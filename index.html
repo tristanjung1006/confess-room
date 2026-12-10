@@ -61,6 +61,22 @@
   body.tc .tabs button { color:#0d3a24; border-color:#0d3a24; }
   body.tc .tabs button.on { color:#05130c; border-color:#05130c; }
   body.tc .live { color:#0d3a24; }
+
+  /* Variant d: loud, moving first screen for the recorded preview clip. */
+  body.td { background: linear-gradient(120deg,#ff3d77,#7b2cff,#00c2ff,#3ecf8e,#ffb800,#ff3d77); background-size: 400% 400%; animation: bgmove 6s ease infinite; overflow-x:hidden; }
+  @keyframes bgmove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  body.td .left h1 { font-size: clamp(70px, 9vw, 118px); color:#fff; text-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  body.td .left h1 em { color:#111; background:#fff; padding:0 .12em; border-radius:.12em; }
+  body.td .sub, body.td .qr, body.td .count { color: rgba(255,255,255,.92); }
+  body.td .qr b { color:#fff !important; }
+  body.td textarea { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.4); }
+  body.td button.send { background:#111; color:#fff; }
+  body.td .hero { background:#111; border:0; box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: rotate(-1.5deg); }
+  body.td .hero .text { font-size: clamp(34px, 4.4vw, 56px); transition: opacity .25s; }
+  body.td li { background: rgba(17,17,17,.82); border-color: transparent; }
+  body.td .tabs button, body.td .live { color:#fff; border-color: rgba(255,255,255,.6); }
+  .fly { position: fixed; bottom: -60px; font-size: 44px; pointer-events:none; z-index: 50; animation: fly 3.2s linear forwards; }
+  @keyframes fly { to { transform: translateY(-110vh) rotate(25deg); opacity: .2; } }
 </style>
 </head>
 <body>
@@ -152,6 +168,18 @@ document.getElementById("f").addEventListener("submit", async (e) => {
 });
 
 load();
+// Variant d only: floating reactions and a rotating top card so the recorded clip moves.
+if (document.body.classList.contains("td")) {
+  const em = ["🙋","🔥","😂","🤫","👀","💚","🙈"];
+  setInterval(() => { const e = document.createElement("div"); e.className = "fly"; e.textContent = em[Math.random()*em.length|0]; e.style.left = (Math.random()*100) + "vw"; document.body.appendChild(e); setTimeout(() => e.remove(), 3300); }, 180);
+  let k = 0;
+  setInterval(() => {
+    const top = [...items].sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 5); if (!top.length) return;
+    const x = top[k++ % top.length]; const el = document.getElementById("heroText");
+    document.getElementById("hero").hidden = false;
+    el.style.opacity = 0; setTimeout(() => { el.textContent = "“" + x.body + "”"; heroMeta.textContent = x.likes + " people relate"; el.style.opacity = 1; }, 250);
+  }, 1600);
+}
 setInterval(render, 30000);
 </script>
 </body>
