@@ -77,6 +77,25 @@
   body.td .tabs button, body.td .live { color:#fff; border-color: rgba(255,255,255,.6); }
   .fly { position: fixed; bottom: -60px; font-size: 44px; pointer-events:none; z-index: 50; animation: fly 3.2s linear forwards; }
   @keyframes fly { to { transform: translateY(-110vh) rotate(25deg); opacity: .2; } }
+
+  /* Variant e: full-bleed generated illustration as the first screen. */
+  body.te { background:#0a0618; }
+  body.te .wrap { max-width:none; padding:0; display:block; }
+  body.te .left { position:relative; min-height:100vh; padding:56px 56px 40px; background: linear-gradient(90deg, rgba(10,6,24,.96) 0%, rgba(10,6,24,.75) 30%, rgba(10,6,24,0) 55%), url(img/bg1.jpg) center/cover no-repeat; }
+  body.te .left > * { max-width: 460px; position:relative; z-index:2; }
+  body.te .left h1 { font-size: clamp(72px, 8vw, 112px); color:#fff; text-shadow: 0 0 30px rgba(255,61,170,.6); }
+  body.te .left h1 em { color:#5dffa9; text-shadow: 0 0 24px rgba(62,207,142,.9); }
+  body.te .sub { color:#e9e2ff; font-size:19px; }
+  body.te textarea { background: rgba(20,10,40,.8); border-color:#8b5cff; }
+  body.te button.send { background: linear-gradient(90deg,#ff3daa,#8b5cff); color:#fff; box-shadow:0 0 20px rgba(255,61,170,.5); }
+  body.te .qr, body.te .count { color:#e9e2ff; }
+  body.te .qr b { color:#fff !important; }
+  body.te .bubble { display:block !important; position:absolute; right:5vw; bottom:9vh; max-width: 44vw; background:#fff; color:#111; font-weight:800; font-size: clamp(26px, 3vw, 44px); line-height:1.2; padding: 26px 32px; border-radius: 28px; box-shadow: 0 0 0 6px #ff3daa, 0 20px 60px rgba(0,0,0,.5); transform: rotate(-2deg); transition: opacity .25s, transform .25s; z-index:3; word-break:keep-all; }
+  body.te .bubble small { display:block; font-size: 14px; color:#8b5cff; letter-spacing:.08em; margin-bottom:8px; }
+  body.te .bubble:after { content:""; position:absolute; left:40px; bottom:-22px; border:14px solid transparent; border-top:22px solid #fff; }
+  body.te .wrap > section:last-child { max-width:900px; margin:0 auto; padding:40px 20px 80px; }
+  body.te .hero { display:none !important; }
+  .bubble { display:none; }
 </style>
 </head>
 <body>
@@ -89,6 +108,7 @@
       <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">Confess anonymously</button></div>
       <div class="msg" id="m"></div>
     </form>
+    <div class="bubble" id="bubble"><small>🔥 TOP CONFESSION IN THE ROOM</small><span id="bubbleText"></span></div>
     <div class="qr"><img id="qr" alt="QR"><div>Scan to join<br>from your phone.<br><b style="color:var(--fg)">No login. Fully anonymous.</b></div></div>
   </section>
   <section>
@@ -169,6 +189,18 @@ document.getElementById("f").addEventListener("submit", async (e) => {
 
 load();
 // Variant d only: floating reactions and a rotating top card so the recorded clip moves.
+if (document.body.classList.contains("te")) {
+  const em = ["🙋","🔥","😂","🤫","👀","💚"];
+  setInterval(() => { const e = document.createElement("div"); e.className = "fly"; e.textContent = em[Math.random()*em.length|0]; e.style.left = (40 + Math.random()*60) + "vw"; document.body.appendChild(e); setTimeout(() => e.remove(), 3300); }, 260);
+  let k = 0;
+  const tick = () => {
+    const top = [...items].sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 5); if (!top.length) return;
+    const x = top[k++ % top.length]; const b = document.getElementById("bubble");
+    b.style.opacity = 0; b.style.transform = "rotate(-2deg) scale(.9)";
+    setTimeout(() => { bubbleText.textContent = "“" + x.body + "”"; b.style.opacity = 1; b.style.transform = "rotate(-2deg) scale(1)"; }, 250);
+  };
+  setTimeout(tick, 600); setInterval(tick, 1700);
+}
 if (document.body.classList.contains("td")) {
   const em = ["🙋","🔥","😂","🤫","👀","💚","🙈"];
   setInterval(() => { const e = document.createElement("div"); e.className = "fly"; e.textContent = em[Math.random()*em.length|0]; e.style.left = (Math.random()*100) + "vw"; document.body.appendChild(e); setTimeout(() => e.remove(), 3300); }, 180);
