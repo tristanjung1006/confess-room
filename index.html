@@ -44,6 +44,23 @@
   .like.bump { animation: bump .3s; }
   @keyframes bump { 50% { transform: scale(1.18); } }
   .empty { color: var(--dim); padding: 30px 0; }
+
+  /* Thumbnail-first variants, chosen with ?t=b or ?t=c. The submission preview is a
+     ~150px wide capture, so the top of the page must read at that size. */
+  body.tb .left h1 { font-size: 40px; }
+  body.tb .hero { padding: 40px 34px; }
+  body.tb .hero .text { font-size: clamp(34px, 4.6vw, 58px); }
+  body.tc { background: var(--acc); }
+  body.tc .left h1 { font-size: clamp(64px, 9vw, 112px); color:#05130c; }
+  body.tc .left h1 em { color:#fff; }
+  body.tc .sub, body.tc .count, body.tc .qr { color:#0d3a24; }
+  body.tc .qr b { color:#05130c !important; }
+  body.tc .hero { background:#0b0b0c; border-color:#0b0b0c; }
+  body.tc .hero .text { font-size: clamp(30px, 4vw, 48px); }
+  body.tc button.send { background:#0b0b0c; color:#fff; }
+  body.tc .tabs button { color:#0d3a24; border-color:#0d3a24; }
+  body.tc .tabs button.on { color:#05130c; border-color:#05130c; }
+  body.tc .live { color:#0d3a24; }
 </style>
 </head>
 <body>
@@ -72,6 +89,7 @@
     <ul id="list"><li class="empty">Be the first to confess.</li></ul>
   </section>
 </div>
+<script>const _t=new URLSearchParams(location.search).get("t"); if(_t) document.body.classList.add("t"+_t);</script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const URL_ = "https://mftzdsserkeecclkkhrf.supabase.co";
