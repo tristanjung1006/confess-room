@@ -25,7 +25,28 @@ Deno.serve(async (req) => {
     if (BLOCK.some((r) => r.test(text))) {
       return Response.json({ error: "This one can't go on the big screen. Please drop slurs, contact info and links." }, { status: 422, headers: cors });
     }
+    if (/<[^>]*>|&lt;|&gt;/i.test(text) || /[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/.test(text)) {
+      return Response.json({ error: "Plain text only, please." }, { status: 422, headers: cors });
+    }
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // The whole venue may share one IP, so this only stops scripted floods.
+    const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { count } = await sb.from("rate_events").select("*", { count: "exact", head: true })
+      .eq("ip", ip).eq("kind", "confess").gte("at", since);
+    if ((count ?? 0) >= 40) {
+      return Response.json({ error: "Too many confessions right now. Try again in a minute." }, { status: 429, headers: cors });
+    }
+
+    // Same line in the last 30 minutes: point people at the existing one instead of a duplicate.
+    const { data: dup } = await sb.from("confessions").select("id").ilike("body", text.replace(/[%_\\]/g, "\\$&"))
+      .gte("created_at", new Date(Date.now() - 30 * 60_000).toISOString()).limit(1);
+    if (dup && dup.length) {
+      return Response.json({ error: "Someone already confessed that. Tap 🙋 on it instead!" }, { status: 409, headers: cors });
+    }
+
+    await sb.from("rate_events").insert({ ip, kind: "confess" });
     const { data, error } = await sb.from("confessions").insert({ body: text }).select().single();
     if (error) throw error;
     return Response.json(data, { headers: cors });
