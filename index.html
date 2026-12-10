@@ -257,7 +257,8 @@ if (document.body.classList.contains("te")) {
   bgs.innerHTML = pics.map((u) => `<div style="background-image:url(${u})"></div>`).join("");
   pics.forEach((u) => { const i = new Image(); i.src = u; });
   const layers = [...bgs.children]; let j = 0; layers[0].classList.add("on");
-  if (layers.length > 1) setInterval(() => { layers[j].classList.remove("on"); j = (j + 1) % layers.length; layers[j].classList.add("on"); }, 2600);
+  // Hold the first picture for 3s so the still preview shot is clean, then rotate.
+  if (layers.length > 1) setTimeout(() => setInterval(() => { layers[j].classList.remove("on"); j = (j + 1) % layers.length; layers[j].classList.add("on"); }, 2600), 3000);
 }
 
 load();
@@ -272,7 +273,9 @@ if (document.body.classList.contains("te")) {
     b.style.opacity = 0; b.style.transform = "rotate(-2deg) scale(.9)";
     setTimeout(() => { bubbleText.textContent = "“" + x.body + "”"; b.style.opacity = 1; b.style.transform = "rotate(-2deg) scale(1)"; }, 250);
   };
-  setTimeout(tick, 600); setInterval(tick, 1700);
+  // First bubble appears without a fade and holds 3s, matching the background hold.
+  const first = () => { const top = [...items].sort((a, b) => b.likes - a.likes || b.id - a.id)[0]; if (!top) return setTimeout(first, 100); bubbleText.textContent = "“" + top.body + "”"; k = 1; };
+  first(); setTimeout(() => setInterval(tick, 1700), 3000);
 }
 if (document.body.classList.contains("td")) {
   const em = ["🙋","🔥","😂","🤫","👀","💚","🙈"];
