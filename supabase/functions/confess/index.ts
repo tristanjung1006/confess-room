@@ -20,10 +20,10 @@ Deno.serve(async (req) => {
     const { body } = await req.json();
     const text = String(body ?? "").trim().replace(/\s+/g, " ");
     if (text.length < 2 || text.length > 140) {
-      return Response.json({ error: "2~140자로 적어주세요." }, { status: 400, headers: cors });
+      return Response.json({ error: "Keep it between 2 and 140 characters." }, { status: 400, headers: cors });
     }
     if (BLOCK.some((r) => r.test(text))) {
-      return Response.json({ error: "이 고백은 큰 화면에 못 올려요. 욕설, 연락처, 링크는 빼주세요." }, { status: 422, headers: cors });
+      return Response.json({ error: "This one can't go on the big screen. Please drop slurs, contact info and links." }, { status: 422, headers: cors });
     }
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data, error } = await sb.from("confessions").insert({ body: text }).select().single();

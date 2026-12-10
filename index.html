@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confess Room · 이 방의 익명 고백</title>
-<meta name="description" content="Supabase Builder Day 서울, 지금 이 방 사람들의 익명 고백. 공감 많은 고백이 큰 화면에 올라갑니다.">
+<title>Confess Room · Anonymous confessions from this room</title>
+<meta name="description" content="Anonymous one-line confessions from everyone in this room. The most relatable ones rise to the top, live.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤫</text></svg>">
 <style>
   :root { --bg:#0b0b0c; --fg:#f4f1ea; --dim:#8a877f; --acc:#3ecf8e; --card:#17171a; --line:#2a2a2e; }
@@ -49,27 +49,27 @@
 <body>
 <div class="wrap">
   <section class="left">
-    <h1>이 방에서만<br>하는 <em>고백.</em></h1>
-    <p class="sub">Confess to the room. 익명으로 한 줄 남기면, 공감 많은 고백이 맨 위로 올라갑니다.</p>
+    <h1>Confess<br>to the <em>room.</em></h1>
+    <p class="sub">Drop one anonymous line. The most relatable confessions rise to the top, live.</p>
     <form id="f">
-      <textarea id="t" maxlength="140" placeholder="예) 사실 오늘 코드는 AI가 다 짰다"></textarea>
-      <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">익명으로 고백</button></div>
+      <textarea id="t" maxlength="140" placeholder="e.g. Honestly, AI wrote all my code today"></textarea>
+      <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">Confess anonymously</button></div>
       <div class="msg" id="m"></div>
     </form>
-    <div class="qr"><img id="qr" alt="QR"><div>폰으로 찍고<br>바로 참여하세요.<br><b style="color:var(--fg)">로그인 없음, 완전 익명.</b></div></div>
+    <div class="qr"><img id="qr" alt="QR"><div>Scan to join<br>from your phone.<br><b style="color:var(--fg)">No login. Fully anonymous.</b></div></div>
   </section>
   <section>
     <div class="hero" id="hero" hidden>
-      <div class="label">🔥 지금 이 방 1위 고백</div>
+      <div class="label">🔥 TOP CONFESSION IN THE ROOM</div>
       <div class="text" id="heroText"></div>
       <div class="count" id="heroMeta"></div>
     </div>
     <div class="tabs">
-      <button data-s="top" class="on">공감순</button>
-      <button data-s="new">최신순</button>
-      <span class="live"><span class="dot"></span><span id="n">0</span>개 고백 · 실시간</span>
+      <button data-s="top" class="on">Top</button>
+      <button data-s="new">New</button>
+      <span class="live"><span class="dot"></span><span id="n">0</span>confessions · live</span>
     </div>
-    <ul id="list"><li class="empty">첫 고백을 남겨주세요.</li></ul>
+    <ul id="list"><li class="empty">Be the first to confess.</li></ul>
   </section>
 </div>
 <script type="module">
@@ -85,7 +85,7 @@ let items = [], sort = "top";
 
 document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" + encodeURIComponent(location.origin);
 
-const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? "방금" : s < 3600 ? Math.floor(s/60) + "분 전" : Math.floor(s/3600) + "시간 전"; };
+const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s/60) + "m ago" : Math.floor(s/3600) + "h ago"; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
 function render() {
@@ -93,9 +93,9 @@ function render() {
   document.getElementById("n").textContent = items.length;
   const top = [...items].sort((a, b) => b.likes - a.likes || b.id - a.id)[0];
   const hero = document.getElementById("hero");
-  if (top && top.likes > 0) { hero.hidden = false; heroText.textContent = "“" + top.body + "”"; heroMeta.textContent = "공감 " + top.likes; } else hero.hidden = true;
+  if (top && top.likes > 0) { hero.hidden = false; heroText.textContent = "“" + top.body + "”"; heroMeta.textContent = top.likes + " people relate"; } else hero.hidden = true;
   const ul = document.getElementById("list");
-  ul.innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><div class="body">${esc(x.body)}<div class="meta">${ago(x.created_at)}</div></div><button class="like ${liked.has(x.id) ? "done" : ""}" data-id="${x.id}">🙋 ${x.likes}</button></li>`).join("") : '<li class="empty">첫 고백을 남겨주세요.</li>';
+  ul.innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><div class="body">${esc(x.body)}<div class="meta">${ago(x.created_at)}</div></div><button class="like ${liked.has(x.id) ? "done" : ""}" data-id="${x.id}">🙋 ${x.likes}</button></li>`).join("") : '<li class="empty">Be the first to confess.</li>';
 }
 
 async function load() {
@@ -128,7 +128,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   b.disabled = true;
   const { data, error } = await sb.functions.invoke("confess", { body: { body } });
   b.disabled = false;
-  if (error) { let msg = "잠시 후 다시 시도해주세요."; try { msg = (await error.context.json()).error || msg; } catch {} m.textContent = msg; return; }
+  if (error) { let msg = "Something went wrong. Try again."; try { msg = (await error.context.json()).error || msg; } catch {} m.textContent = msg; return; }
   t.value = ""; c.textContent = "0 / 140";
   if (!items.some((x) => x.id === data.id)) { items.unshift(data); render(); }
 });
