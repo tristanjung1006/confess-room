@@ -213,7 +213,7 @@ function render() {
 
 async function load() {
   const { data } = await sb.from("confessions").select("*").order("id", { ascending: false }).limit(300);
-  items = data || []; render();
+  items = data || []; render(); drawChips();
 }
 
 sb.channel("room").on("postgres_changes", { event: "*", schema: "public", table: "confessions" }, (p) => {
@@ -266,9 +266,20 @@ const STARTERS = [
   "I want the Meta Quest more than I want to learn.",
   "My laptop is at 3% and I didn't bring a charger.",
   "I've been on the Wi-Fi password screen for 10 minutes.",
+  "I renamed my project three times in the last hour.",
+  "I'm reading other people's code to understand mine.",
+  "I have 40 browser tabs open and I need all of them.",
+  "My AI agent and I are not on speaking terms right now.",
+  "I deployed before I tested. Twice.",
+  "I've had more coffee than commits tonight.",
+  "I nodded through every Supabase term I didn't know.",
+  "I'm here because my friend dragged me.",
 ];
 function drawChips() {
-  const pick = [...STARTERS].sort(() => Math.random() - .5).slice(0, 4);
+  // Skip lines the room already posted, so the feed doesn't fill with the same starter.
+  const used = new Set(items.map((x) => x.body.trim().toLowerCase()));
+  const fresh = STARTERS.filter((x) => !used.has(x.toLowerCase()));
+  const pick = (fresh.length >= 4 ? fresh : STARTERS).sort(() => Math.random() - .5).slice(0, 4);
   chips.innerHTML = pick.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join("");
 }
 chips.addEventListener("click", (e) => {
