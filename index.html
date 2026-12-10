@@ -14,6 +14,7 @@
   @media (min-width: 960px) { .wrap { grid-template-columns: 420px 1fr; gap: 48px; padding-top: 48px; } .left { position: sticky; top: 32px; align-self: start; } }
   h1 { font-size: clamp(44px, 7vw, 76px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 800; }
   h1 em { font-style: normal; color: var(--acc); }
+  h1 em::after { content:"."; }
   .sub { color: var(--dim); font-size: 17px; margin: 0 0 24px; line-height: 1.5; }
   form { display:flex; flex-direction:column; gap:10px; }
   textarea { width:100%; min-height: 96px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:18px; font-family:inherit; resize:vertical; }
@@ -96,12 +97,18 @@
   body.te .wrap > section:last-child { max-width:900px; margin:0 auto; padding:40px 20px 80px; }
   body.te .hero { display:none !important; }
   .bubble { display:none; }
+
+  /* Title hierarchy in variant e: the small lead-in sets up one giant word. */
+  body.te .left h1 .k1 { display:block; font-size: clamp(34px, 3.4vw, 46px); letter-spacing:-0.01em; color:#fff; text-shadow:none; }
+  body.te .left h1 em { display:block; font-size: clamp(130px, 14vw, 190px); line-height:.86; letter-spacing:-0.05em; text-transform: uppercase; }
+  body.te .left h1 em::after { content:"!"; }
+  body.te .left h1 { margin-bottom: 18px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <section class="left">
-    <h1>Confess<br>to the <em>room.</em></h1>
+    <h1><span class="k1">Confess to the</span> <em>room</em></h1>
     <p class="sub">Drop one anonymous line. The most relatable confessions rise to the top, live.</p>
     <form id="f">
       <textarea id="t" maxlength="140" placeholder="e.g. Honestly, AI wrote all my code today"></textarea>
