@@ -122,6 +122,16 @@
   body.te .bgs::after { content:""; position:absolute; inset:0; background: linear-gradient(90deg, rgba(10,6,24,.96) 0%, rgba(10,6,24,.75) 30%, rgba(10,6,24,0) 55%); }
   body.te .left { background: #0a0618 !important; }
   body.te .left > .bgs { max-width:none; position:absolute; inset:0; z-index:0; }
+
+  /* Phones: people arrive via the QR, so the title must fit and the bubble must not cover the form. */
+  @media (max-width: 700px) {
+    body.te .left { padding: 28px 20px 28px; min-height: auto; }
+    body.te .left h1 .k1 { font-size: 26px; }
+    body.te .left h1 em { font-size: 27vw; }
+    body.te .bubble { position: relative; right:auto; bottom:auto; max-width:none; margin: 18px 0 4px; font-size: 22px; padding: 18px 20px; transform: rotate(-1deg); }
+    body.te .bgs::after { background: linear-gradient(180deg, rgba(10,6,24,.55) 0%, rgba(10,6,24,.85) 60%, rgba(10,6,24,.95) 100%); }
+    body.te .qr { display:none; }
+  }
 </style>
 </head>
 <body>
