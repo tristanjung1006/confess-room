@@ -133,7 +133,7 @@
     body.te .qr { display:none; }
   }
 
-  .reacts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width: 150px; }
+  .reacts { display:flex; gap:6px; flex-wrap:nowrap; justify-content:flex-end; }
   .reacts .like { min-width: 0; padding: 6px 9px; font-size: 14px; }
   .stats { display:inline-flex; align-items:center; gap:8px; background: rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:6px 14px; font-size:13px; color:#fff; margin-bottom: 14px; backdrop-filter: blur(6px); }
   .stats b { color: var(--acc); }
@@ -141,6 +141,10 @@
   @keyframes tin { 0% { opacity:0; transform: translate(-50%,-20px); } 12%,80% { opacity:1; transform: translate(-50%,0); } 100% { opacity:0; transform: translate(-50%,-10px); } }
   .pop { position: fixed; font-size: 26px; pointer-events:none; z-index: 98; animation: pop .9s ease-out forwards; }
   @keyframes pop { to { transform: translate(var(--dx), -90px) scale(1.4); opacity: 0; } }
+  .trust { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .trust a { color: var(--acc); text-decoration: none; }
+  body.te .trust { color:#cfc6ff; }
+  @media (max-width: 700px) { .reacts { flex-wrap: wrap; max-width: 120px; } }
 </style>
 </head>
 <body>
@@ -153,6 +157,7 @@
       <textarea id="t" maxlength="140" placeholder="e.g. Honestly, AI wrote all my code today"></textarea>
       <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">Confess anonymously</button></div>
       <div class="msg" id="m"></div>
+      <div class="trust">🔒 No login, no cookies, no tracking. Just one line of text. <a href="https://github.com/tristanjung1006/confess-room" target="_blank" rel="noopener">Open source ↗</a></div>
       <div class="chips-h">Too lazy to type? Tap one 👇 <button type="button" id="shuffle" title="More">🎲</button></div>
       <div class="chips" id="chips"></div>
     </form>
