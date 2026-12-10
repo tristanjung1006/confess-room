@@ -103,6 +103,15 @@
   body.te .left h1 em { display:block; font-size: clamp(130px, 14vw, 190px); line-height:.86; letter-spacing:-0.05em; text-transform: uppercase; }
   body.te .left h1 em::after { content:"!"; }
   body.te .left h1 { margin-bottom: 18px; }
+
+  /* One-tap starters: most people won't type at an event, so give them a ready line. */
+  .chips-h { color: var(--dim); font-size: 13px; margin-top: 6px; display:flex; align-items:center; gap:8px; }
+  .chips-h button { background:transparent; border:1px solid var(--line); border-radius:8px; color:inherit; cursor:pointer; font-size:14px; padding:2px 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top: 8px; }
+  .chip { background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color: var(--fg); border-radius:999px; padding:8px 12px; font-size:14px; cursor:pointer; text-align:left; }
+  .chip:hover { border-color: var(--acc); }
+  body.te .chip { background: rgba(20,10,40,.75); border-color:#8b5cff; }
+  body.te .chips-h { color:#e9e2ff; }
 </style>
 </head>
 <body>
@@ -114,6 +123,8 @@
       <textarea id="t" maxlength="140" placeholder="e.g. Honestly, AI wrote all my code today"></textarea>
       <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">Confess anonymously</button></div>
       <div class="msg" id="m"></div>
+      <div class="chips-h">Too lazy to type? Tap one 👇 <button type="button" id="shuffle" title="More">🎲</button></div>
+      <div class="chips" id="chips"></div>
     </form>
     <div class="bubble" id="bubble"><small>🔥 TOP CONFESSION IN THE ROOM</small><span id="bubbleText"></span></div>
     <div class="qr"><img id="qr" alt="QR"><div>Scan to join<br>from your phone.<br><b style="color:var(--fg)">No login. Fully anonymous.</b></div></div>
@@ -145,7 +156,7 @@ const me = localStorage.cid || (localStorage.cid = crypto.randomUUID());
 const liked = new Set(JSON.parse(localStorage.liked || "[]"));
 let items = [], sort = "top";
 
-document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" + encodeURIComponent(location.origin);
+
 
 const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s/60) + "m ago" : Math.floor(s/3600) + "h ago"; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -194,6 +205,40 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   t.value = ""; c.textContent = "0 / 140";
   if (!items.some((x) => x.id === data.id)) { items.unshift(data); render(); }
 });
+
+const STARTERS = [
+  "Honestly, AI wrote all my code today.",
+  "I have no idea what my project does yet.",
+  "I'm only here for the free food.",
+  "I copied my idea from the person next to me.",
+  "I've never used Supabase before today.",
+  "My demo only works on localhost.",
+  "I just Googled what RLS means.",
+  "I've pushed straight to main 5 times tonight.",
+  "I'm voting for whoever sits next to me.",
+  "I said 'it works on my machine' today. Twice.",
+  "My commit messages are all 'fix'.",
+  "I'm pretending to code so nobody talks to me.",
+  "I came for networking and haven't talked to anyone.",
+  "I asked ChatGPT how to use Claude.",
+  "I don't understand half the projects here.",
+  "I want the Meta Quest more than I want to learn.",
+  "My laptop is at 3% and I didn't bring a charger.",
+  "I've been on the Wi-Fi password screen for 10 minutes.",
+];
+function drawChips() {
+  const pick = [...STARTERS].sort(() => Math.random() - .5).slice(0, 4);
+  chips.innerHTML = pick.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join("");
+}
+chips.addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  t.value = b.textContent; c.textContent = t.value.length + " / 140"; t.focus();
+});
+shuffle.onclick = drawChips;
+drawChips();
+
+// QR drawn in-page so the recorded preview never catches an empty box.
+import("https://esm.sh/qrcode@1.5.4").then((m) => (m.default || m).toDataURL(location.origin, { margin: 0, width: 240 })).then((u) => { qr.src = u; });
 
 load();
 // Variant d only: floating reactions and a rotating top card so the recorded clip moves.
