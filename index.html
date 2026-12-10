@@ -125,7 +125,8 @@
     <ul id="list"><li class="empty">Be the first to confess.</li></ul>
   </section>
 </div>
-<script>const _t=new URLSearchParams(location.search).get("t"); if(_t) document.body.classList.add("t"+_t);</script>
+<script>const _q=new URLSearchParams(location.search), _t=_q.get("t"), _bg=_q.get("bg"); if(_t) document.body.classList.add("t"+_t);
+if(_bg) document.addEventListener("DOMContentLoaded",()=>{const l=document.querySelector(".left"); l.style.backgroundImage=getComputedStyle(l).backgroundImage.replace(/img\/bg1\.jpg/,"img/bg"+_bg+".jpg");});</script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const URL_ = "https://mftzdsserkeecclkkhrf.supabase.co";
