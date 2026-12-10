@@ -2,7 +2,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  // Only our own page may call this from a browser.
+  "Access-Control-Allow-Origin": "https://confess-room.vercel.app",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
@@ -31,7 +32,8 @@ Deno.serve(async (req) => {
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     // The whole venue may share one IP, so this only stops scripted floods.
-    const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+    const raw = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+    const { data: ip } = await sb.rpc("hash_ip", { raw });
     const since = new Date(Date.now() - 60_000).toISOString();
     const { count } = await sb.from("rate_events").select("*", { count: "exact", head: true })
       .eq("ip", ip).eq("kind", "confess").gte("at", since);
@@ -47,10 +49,12 @@ Deno.serve(async (req) => {
     }
 
     await sb.from("rate_events").insert({ ip, kind: "confess" });
+    sb.rpc("purge_rate_events").then(() => {});
     const { data, error } = await sb.from("confessions").insert({ body: text }).select().single();
     if (error) throw error;
     return Response.json(data, { headers: cors });
   } catch (e) {
-    return Response.json({ error: String(e?.message ?? e) }, { status: 500, headers: cors });
+    console.error(e); // details stay in logs, not in the response
+    return Response.json({ error: "Something went wrong. Try again." }, { status: 500, headers: cors });
   }
 });
