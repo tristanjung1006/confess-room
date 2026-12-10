@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confess Room · 이 방의 익명 고백</title>
+<meta name="description" content="Supabase Builder Day 서울, 지금 이 방 사람들의 익명 고백. 공감 많은 고백이 큰 화면에 올라갑니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤫</text></svg>">
+<style>
+  :root { --bg:#0b0b0c; --fg:#f4f1ea; --dim:#8a877f; --acc:#3ecf8e; --card:#17171a; --line:#2a2a2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; display:grid; grid-template-columns: 1fr; gap: 28px; }
+  @media (min-width: 960px) { .wrap { grid-template-columns: 420px 1fr; gap: 48px; padding-top: 48px; } .left { position: sticky; top: 32px; align-self: start; } }
+  h1 { font-size: clamp(44px, 7vw, 76px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .sub { color: var(--dim); font-size: 17px; margin: 0 0 24px; line-height: 1.5; }
+  form { display:flex; flex-direction:column; gap:10px; }
+  textarea { width:100%; min-height: 96px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:18px; font-family:inherit; resize:vertical; }
+  textarea:focus { outline: 2px solid var(--acc); border-color: transparent; }
+  .row { display:flex; justify-content:space-between; align-items:center; }
+  .count { color: var(--dim); font-size: 13px; }
+  button.send { background: var(--acc); color:#05130c; border:0; border-radius: 12px; padding: 12px 22px; font-size: 17px; font-weight: 700; cursor:pointer; }
+  button.send:disabled { opacity:.5; }
+  .msg { min-height: 20px; font-size: 14px; color: #ff8a7a; }
+  .qr { margin-top: 22px; display:flex; gap:14px; align-items:center; color: var(--dim); font-size: 14px; }
+  .qr img { width: 112px; height: 112px; border-radius: 10px; background:#fff; padding:6px; }
+  .hero { background: linear-gradient(135deg, #1b2a22, #17171a); border:1px solid #24402f; border-radius: 20px; padding: 26px; margin-bottom: 20px; }
+  .hero .label { color: var(--acc); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .hero .text { font-size: clamp(24px, 3.4vw, 38px); font-weight: 750; line-height: 1.25; margin: 10px 0 14px; word-break: keep-all; }
+  .tabs { display:flex; gap:8px; margin-bottom: 14px; }
+  .tabs button { background: transparent; color: var(--dim); border:1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 14px; cursor:pointer; }
+  .tabs button.on { color: var(--fg); border-color: var(--fg); }
+  .live { margin-left:auto; color: var(--dim); font-size: 13px; display:flex; align-items:center; gap:6px; }
+  .dot { width:8px; height:8px; border-radius:50%; background: var(--acc); box-shadow: 0 0 0 0 rgba(62,207,142,.6); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(62,207,142,0); } 100% { box-shadow: 0 0 0 0 rgba(62,207,142,0); } }
+  ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  li { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 16px 16px 12px; display:flex; gap:14px; align-items:flex-start; animation: drop .35s ease-out; }
+  @keyframes drop { from { transform: translateY(-8px); opacity: 0; } }
+  li .body { flex:1; font-size: 18px; line-height: 1.45; word-break: keep-all; }
+  li .meta { color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .like { border:1px solid var(--line); background: transparent; color: var(--fg); border-radius: 12px; padding: 8px 12px; font-size: 16px; cursor:pointer; min-width: 64px; }
+  .like.done { border-color: var(--acc); color: var(--acc); }
+  .like.bump { animation: bump .3s; }
+  @keyframes bump { 50% { transform: scale(1.18); } }
+  .empty { color: var(--dim); padding: 30px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="left">
+    <h1>이 방에서만<br>하는 <em>고백.</em></h1>
+    <p class="sub">Confess to the room. 익명으로 한 줄 남기면, 공감 많은 고백이 맨 위로 올라갑니다.</p>
+    <form id="f">
+      <textarea id="t" maxlength="140" placeholder="예) 사실 오늘 코드는 AI가 다 짰다"></textarea>
+      <div class="row"><span class="count" id="c">0 / 140</span><button class="send" id="b">익명으로 고백</button></div>
+      <div class="msg" id="m"></div>
+    </form>
+    <div class="qr"><img id="qr" alt="QR"><div>폰으로 찍고<br>바로 참여하세요.<br><b style="color:var(--fg)">로그인 없음, 완전 익명.</b></div></div>
+  </section>
+  <section>
+    <div class="hero" id="hero" hidden>
+      <div class="label">🔥 지금 이 방 1위 고백</div>
+      <div class="text" id="heroText"></div>
+      <div class="count" id="heroMeta"></div>
+    </div>
+    <div class="tabs">
+      <button data-s="top" class="on">공감순</button>
+      <button data-s="new">최신순</button>
+      <span class="live"><span class="dot"></span><span id="n">0</span>개 고백 · 실시간</span>
+    </div>
+    <ul id="list"><li class="empty">첫 고백을 남겨주세요.</li></ul>
+  </section>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const URL_ = "https://mftzdsserkeecclkkhrf.supabase.co";
+const KEY = "sb_publishable_4BPmFf9FL3zuF7awaHtFCQ_68uc6t0F";
+const sb = createClient(URL_, KEY);
+
+// A per-browser id so each phone gets one like per confession, without any login.
+const me = localStorage.cid || (localStorage.cid = crypto.randomUUID());
+const liked = new Set(JSON.parse(localStorage.liked || "[]"));
+let items = [], sort = "top";
+
+document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" + encodeURIComponent(location.origin);
+
+const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? "방금" : s < 3600 ? Math.floor(s/60) + "분 전" : Math.floor(s/3600) + "시간 전"; };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function render() {
+  const list = [...items].sort(sort === "top" ? (a, b) => b.likes - a.likes || b.id - a.id : (a, b) => b.id - a.id);
+  document.getElementById("n").textContent = items.length;
+  const top = [...items].sort((a, b) => b.likes - a.likes || b.id - a.id)[0];
+  const hero = document.getElementById("hero");
+  if (top && top.likes > 0) { hero.hidden = false; heroText.textContent = "“" + top.body + "”"; heroMeta.textContent = "공감 " + top.likes; } else hero.hidden = true;
+  const ul = document.getElementById("list");
+  ul.innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><div class="body">${esc(x.body)}<div class="meta">${ago(x.created_at)}</div></div><button class="like ${liked.has(x.id) ? "done" : ""}" data-id="${x.id}">🙋 ${x.likes}</button></li>`).join("") : '<li class="empty">첫 고백을 남겨주세요.</li>';
+}
+
+async function load() {
+  const { data } = await sb.from("confessions").select("*").order("id", { ascending: false }).limit(300);
+  items = data || []; render();
+}
+
+sb.channel("room").on("postgres_changes", { event: "*", schema: "public", table: "confessions" }, (p) => {
+  const row = p.new; const i = items.findIndex((x) => x.id === row.id);
+  if (i >= 0) items[i] = row; else items.unshift(row);
+  render();
+}).subscribe();
+
+document.getElementById("list").addEventListener("click", async (e) => {
+  const b = e.target.closest(".like"); if (!b) return;
+  const id = Number(b.dataset.id); if (liked.has(id)) return;
+  liked.add(id); localStorage.liked = JSON.stringify([...liked]);
+  const x = items.find((x) => x.id === id); if (x) x.likes++; render();
+  document.querySelector(`.like[data-id="${id}"]`)?.classList.add("bump");
+  await sb.rpc("like_confession", { cid: id, client: me });
+});
+
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  sort = b.dataset.s; document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); render();
+});
+
+t.addEventListener("input", () => c.textContent = t.value.length + " / 140");
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault(); m.textContent = ""; const body = t.value.trim(); if (body.length < 2) return;
+  b.disabled = true;
+  const { data, error } = await sb.functions.invoke("confess", { body: { body } });
+  b.disabled = false;
+  if (error) { let msg = "잠시 후 다시 시도해주세요."; try { msg = (await error.context.json()).error || msg; } catch {} m.textContent = msg; return; }
+  t.value = ""; c.textContent = "0 / 140";
+  if (!items.some((x) => x.id === data.id)) { items.unshift(data); render(); }
+});
+
+load();
+setInterval(render, 30000);
+</script>
+</body>
+</html>
